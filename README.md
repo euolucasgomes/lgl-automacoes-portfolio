@@ -6,7 +6,9 @@ Você envia uma planilha de vendas, produtos ou contatos. Eu devolvo a base orga
 
 ## Experimente o Laboratório de Automações
 
-Abra [index.html](./index.html) localmente no navegador ou use o link do site na descrição do repositório quando disponível. Escolha Bling, Excel e CSV, RD Marketing, RD CRM, Domínio, TikTok Shop ou Painel comercial, baixe a entrada e clique em **Processar arquivo**. Compare a saída com o relatório de validação.
+[**Abrir o portfólio**](https://euolucasgomes.github.io/lgl-automacoes-portfolio/) · [Testar as sete demonstrações](https://euolucasgomes.github.io/lgl-automacoes-portfolio/#lab)
+
+Escolha Bling, Excel e CSV, RD Marketing, RD CRM, Domínio, TikTok Shop ou Painel comercial, baixe a entrada e clique em **Processar arquivo**. Compare a saída com o relatório de validação.
 
 | Exemplo | O que conferir |
 |---|---|
