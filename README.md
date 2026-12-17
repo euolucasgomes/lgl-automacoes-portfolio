@@ -16,7 +16,14 @@ A página inicial mostra a entrada, a conferência e a entrega de exemplos para 
 | TikTok Shop | Aplique a categoria e o tamanho das fichas de exemplo. Cinco itens passam e um SKU duplicado fica separado. |
 | Painel comercial | Explore oito pedidos que somam R$ 1.890,00, filtre por canal e simule uma variação no trimestre seguinte. |
 
-Todas as amostras são fictícias e processadas no navegador. Os CSVs usam UTF-8 e ponto e vírgula. O exemplo Domínio inclui uma planilha em CSV com os campos demonstrados e um TXT em Windows-1252, com quebras CRLF e código do histórico em branco. Em projetos reais, os códigos reduzidos de débito e crédito vêm do plano de contas da empresa. O arquivo demonstrativo serve para conferir a estrutura, sem homologação para importação em produção.
+Todas as amostras são fictícias e processadas no navegador. Os CSVs usam UTF-8 e ponto e vírgula. O exemplo Domínio inclui uma planilha em CSV com os campos demonstrados e um TXT em Windows-1252 sem BOM, com quebras CRLF. O TXT tem uma linha por lançamento, sem cabeçalho, e segue este layout.
+
+```txt
+DATA;DÉBITO;CRÉDITO;VALOR;CÓDIGO DO HISTÓRICO;HISTÓRICO COMPLEMENTAR;;;;
+02/04/2026;91001;92001;850,00;;RECEBIMENTO DA FATURA FICTÍCIA F001 DA LOJA EXEMPLO A POR TRANSFERÊNCIA BANCÁRIA.;;;;
+```
+
+O código do histórico fica em branco. As contas da amostra são fictícias. Em projetos reais, os códigos reduzidos de débito e crédito vêm das contas analíticas do plano de contas do cliente. O arquivo demonstrativo serve para conferir a estrutura, sem homologação para importação em produção.
 
 ## Execução
 

@@ -69,9 +69,12 @@
   <div class="box" id="box"></div>
   <details class="dom-layout" id="dom-layout">
     <summary>Ver o layout TXT e baixar a planilha de exemplo</summary>
-    <p>O TXT demonstrativo usa Windows-1252 e 10 campos separados por ponto e vírgula. Os quatro campos finais ficam vazios nesta amostra.</p>
-    <code>DATA;DÉBITO;CRÉDITO;VALOR;CÓDIGO DO HISTÓRICO;HISTÓRICO COMPLEMENTAR;CAMPO 7;CAMPO 8;CAMPO 9;CAMPO 10</code>
-    <p>Na demonstração, o código do histórico fica em branco e as contas são fictícias. Na entrega real, débito e crédito seguem os códigos reduzidos das contas analíticas do plano da empresa. O escritório confirma o layout e a configuração de importação.</p>
+    <p>O TXT tem 10 campos por linha e termina com quatro campos vazios.</p>
+    <code>DATA;DÉBITO;CRÉDITO;VALOR;CÓDIGO DO HISTÓRICO;HISTÓRICO COMPLEMENTAR;;;;</code>
+    <p><strong>Linha fictícia.</strong> Os dois separadores depois do valor deixam o campo 5 em branco. O histórico complementar fica no campo 6.</p>
+    <code>02/04/2026;91001;92001;850,00;;RECEBIMENTO DA FATURA FICTÍCIA F001 DA LOJA EXEMPLO A POR TRANSFERÊNCIA BANCÁRIA.;;;;</code>
+    <p>O código do histórico fica em branco. As contas da amostra são fictícias. Na entrega real, débito e crédito usam os códigos reduzidos das contas analíticas do plano de contas do cliente.</p>
+    <p>O arquivo usa Windows-1252 sem BOM, quebras CRLF e datas no formato DD/MM/AAAA. Os valores são positivos, com vírgula e duas casas decimais. O TXT contém apenas as linhas de lançamento, em ordem cronológica, sem cabeçalho, rodapé, totalizadores, aspas delimitadoras ou linhas vazias.</p>
     <button type="button" id="example-sheet" class="btn bright">Baixar planilha de exemplo (CSV) ↓</button>
   </details>
   <noscript><p>Ative o JavaScript para processar as amostras no navegador.</p></noscript>
