@@ -1,27 +1,23 @@
-# Lucas Gomes Labs • Automação de dados e processos
+# LGL Labs · Automação de Dados e Processos
 
-Você envia uma planilha de vendas, produtos ou contatos. Eu devolvo a base organizada no formato combinado, com as pendências separadas para revisão.
+[Portfólio interativo](https://euolucasgomes.github.io/lgl-automacoes-portfolio/) · [Laboratório de Automações](https://euolucasgomes.github.io/lgl-automacoes-portfolio/#lab) · [Orce seu projeto](https://wa.me/5561996786640?text=Ol%C3%A1%2C%20Lucas%21%20Gostaria%20de%20um%20or%C3%A7amento%20pela%20LGL%20Labs.)
 
-[Solicitar avaliação pelo WhatsApp](https://wa.me/5561996786640?text=Quero%20avaliar%20um%20lote%20ficticio) · Informe sistema, quantidade e prazo. Começamos por até dez linhas fictícias, sem senhas ou dados pessoais.
+Você envia extratos, catálogos ou planilhas. A LGL prepara os dados no formato combinado e separa as pendências para revisão.
 
-## Experimente o Laboratório de Automações
+A página inicial mostra a entrada, a conferência e a entrega de exemplos para Domínio, Bling e RD Station. O botão **Abrir no laboratório** leva à demonstração correspondente. O site também inclui um simulador de esforço mensal para escritórios contábeis.
 
-[**Abrir o portfólio**](https://euolucasgomes.github.io/lgl-automacoes-portfolio/) · [Testar as sete demonstrações](https://euolucasgomes.github.io/lgl-automacoes-portfolio/#lab)
-
-Escolha Bling, Excel e CSV, RD Marketing, RD CRM, Domínio, TikTok Shop ou Painel comercial, baixe a entrada e clique em **Processar arquivo**. Compare a saída com o relatório de validação.
-
-| Exemplo | O que conferir |
+| Demonstração | O que testar |
 |---|---|
-| Catálogo | Seis linhas, quatro produtos válidos, um código repetido e um preço ausente |
-| Vendas | Seis linhas, quatro pedidos válidos que somam R$ 222,00, um repetido e uma data impossível |
-| RD Marketing | Quatro contatos com origem, um conflito de telefone e um e-mail inválido |
-| RD CRM | Quatro contatos vinculados às organizações e duas pendências |
-| Domínio | Vincule a nota e confirme a baixa para liberar os seis lançamentos. Débitos e créditos de R$ 1.797,40 cada. Variação bancária de R$ 942,60. |
-| TikTok Shop | Confira categoria e tamanho nas fichas. Cinco itens passam e um SKU repetido fica separado. |
-| Painel comercial | Oito pedidos somam R$ 1.890,00. Filtre por canal e ajuste a variação hipotética. |
+| Domínio | Vincule a nota e confirme a baixa. Os seis movimentos aprovados totalizam R$ 1.797,40 em débitos e em créditos. A variação bancária é de R$ 942,60. |
+| Bling | Revise seis produtos. Quatro são aprovados, um tem código repetido e outro tem preço ausente. |
+| Excel e CSV | Compare quatro pedidos válidos, somando R$ 222,00, com um duplicado e um com data inválida. |
+| RD Station Marketing | Veja quatro contatos aprovados, um conflito de telefone e um e-mail inválido. |
+| RD Station CRM | Confira quatro contatos vinculados às organizações e duas pendências. |
+| TikTok Shop | Aplique a categoria e o tamanho das fichas de exemplo. Cinco itens passam e um SKU duplicado fica separado. |
+| Painel comercial | Explore oito pedidos que somam R$ 1.890,00, filtre por canal e simule uma variação no trimestre seguinte. |
 
-Dados fictícios. Os CSVs usam UTF-8 e ponto e vírgula. Os exemplos não têm homologação. Confira o modelo vigente e teste uma amostra antes de uma importação real. O catálogo TikTok Shop é uma simulação com categorias simplificadas. O TXT demonstrativo é UTF-8, com datas, contas e históricos fictícios. Não importe em ambiente real. Não há vínculo oficial com essas plataformas.
+Todas as amostras são fictícias e processadas no navegador. Os CSVs usam UTF-8 e ponto e vírgula. O exemplo Domínio inclui uma planilha em CSV com os campos demonstrados e um TXT em Windows-1252, com quebras CRLF e código do histórico em branco. Em projetos reais, os códigos reduzidos de débito e crédito vêm do plano de contas da empresa. O arquivo demonstrativo serve para conferir a estrutura, sem homologação para importação em produção.
 
 ## Execução
 
-Página estática sem dependências. HTML, estilos, ilustração vetorial e JavaScript estão em um único arquivo. Os exemplos rodam localmente sem upload. O link do WhatsApp abre uma conversa para revisão pelo visitante.
+Abra o `index.html` ou execute `python3 -m http.server` na raiz e acesse `http://localhost:8000`. O portfólio usa HTML, CSS e JavaScript, sem instalação de dependências. O GitHub Pages publica a raiz da branch `main`.
