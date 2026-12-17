@@ -190,7 +190,7 @@ function montarTxtContabil(movimentos){
   if(!/[1-9]/.test(valor))throw new Error('Valor deve ser positivo.');
   const historico=descricao.trim().toUpperCase();
   if(!historico||/[;\t\r\n\u0000-\u001f]/.test(historico)||/\b(?:NULL|NONE)\b|A IDENTIFICAR|NÃO IDENTIFICADO|A CONFERIR|AJUSTE PARA FECHAR SALDO|DIFERENÇA A APURAR|LANÇAMENTO PROVISÓRIO/.test(historico))throw new Error('Histórico inválido.');
-  const linha=[data,debito,credito,valor,'257',historico,'','','',''].join(';');
+  const linha=[data,debito,credito,valor,'',historico,'','','',''].join(';');
   if(linha.split(';').length!==10||!linha.endsWith(';;;;'))throw new Error('Estrutura inválida.');
   return linha;
  });
@@ -210,7 +210,7 @@ function labPlus(i,cta){
  const data=dom?{h:['Data','Movimento','Valor (R$)'],rows:ledger.map(r=>r.slice(0,3))}:contacts(i===2)
  const save=(part,h,r)=>download(file+'_'+part+'.csv',dataToCSV(h,r),'text/csv;charset=utf-8')
  const info=dom?'Extrato fictício de abril de 2026 → lançamentos com débito, crédito e histórico. Confira os documentos para liberar o TXT demonstrativo.':i===2?'Organize os contatos por e-mail e preserve a origem de cada lead.':'Vincule cada contato à sua organização e confira telefones divergentes.'
- box.innerHTML='<div class="row"><h3>'+title+'</h3><button id="raw">↓ Baixar entrada fictícia</button></div><p>'+info+'</p><small>Simulação não homologada. '+(dom?'Contas fictícias. TXT conforme o padrão de layout informado à LGL (histórico 257); importação real não testada. Confirme o layout, o histórico e o plano de contas da sua empresa. Não importe este exemplo.':'Telefones fictícios. A verificação é de formato e duplicidade. Nenhuma mensagem é enviada.')+'</small><div class="tables"><div class="panel"><b>01　Entrada · '+file+'.csv</b><div id="before">'+table(data.h,data.rows)+'</div></div><div class="panel after" id="after" aria-live="polite"><b>02　Resultado</b><div class="empty"><b>↓</b>Processe as 6 linhas para ver a saída.</div></div></div><div id="docs"></div><div class="row"><div class="actions" id="controls"><button id="go" class="btn">Processar arquivo →</button></div>'+cta+'</div>'
+ box.innerHTML='<div class="row"><h3>'+title+'</h3><button id="raw">↓ Baixar entrada fictícia</button></div><p>'+info+'</p><small>Simulação não homologada. '+(dom?'Contas fictícias. Código do histórico em branco: o preenchimento depende da configuração de cada cliente. Importação real não testada. Confirme o layout, o histórico e o plano de contas da sua empresa. Não importe este exemplo.':'Telefones fictícios. A verificação é de formato e duplicidade. Nenhuma mensagem é enviada.')+'</small><div class="tables"><div class="panel"><b>01　Entrada · '+file+'.csv</b><div id="before">'+table(data.h,data.rows)+'</div></div><div class="panel after" id="after" aria-live="polite"><b>02　Resultado</b><div class="empty"><b>↓</b>Processe as 6 linhas para ver a saída.</div></div></div><div id="docs"></div><div class="row"><div class="actions" id="controls"><button id="go" class="btn">Processar arquivo →</button></div>'+cta+'</div>'
  linkAll()
  $('#raw').onclick=()=>save('entrada',data.h,data.rows)
  const a=$('#after'),resolved=new Set()
