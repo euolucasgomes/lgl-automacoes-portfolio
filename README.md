@@ -4,7 +4,7 @@
 
 Você envia extratos, catálogos ou planilhas. A LGL prepara os dados no formato combinado e separa as pendências para revisão.
 
-A página inicial mostra a entrada, a conferência e a entrega de exemplos para Domínio, Bling e RD Station. O botão **Abrir no laboratório** leva à demonstração correspondente. O site também inclui um simulador de esforço mensal para escritórios contábeis.
+A abertura reproduz uma sequência que mostra a entrada, a conferência e a entrega de exemplos para Domínio, Bling e RD Station. É possível pausar, repetir e escolher uma etapa. A página respeita a preferência por movimento reduzido. O botão **Abrir no laboratório** leva à demonstração correspondente. O site também inclui um simulador de esforço mensal para escritórios contábeis.
 
 | Demonstração | O que testar |
 |---|---|

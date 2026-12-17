@@ -64,11 +64,20 @@ const examples = {
 const workbench = document.querySelector('.workbench');
 const screen = document.getElementById('workbench-screen');
 const nextStep = document.getElementById('next-step');
+const playButton = document.getElementById('play-example');
+const playLabel = playButton.querySelector('.play-label');
+const playIcon = playButton.querySelector('.play-icon');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const stageDuration = 2400;
+workbench.style.setProperty('--step-duration', stageDuration + 'ms');
 const systemButtons = workbench.querySelectorAll('[data-system]');
 const stepButtons = workbench.querySelectorAll('[data-step]');
 const nextLabels = ['Ver conferência →', 'Ver entrega →', 'Voltar à entrada ↺'];
 let system = 'dominio';
 let step = 0;
+let stageTimer = null;
+let hasPlayed = false;
+let autoStart = true;
 
 function showExample() {
   const [filename, title, description, rows] = examples[system].stages[step];
@@ -94,10 +103,23 @@ function showExample() {
     list.append(row);
   }
 
-  screen.replaceChildren(file, heading, intro, list);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    screen.animate([{ opacity: .65, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 170 });
+  const panel = document.createElement('div');
+  panel.className = 'example-panel';
+  panel.append(file, heading, intro, list);
+
+  const outgoing = screen.querySelector('.example-panel:not(.is-leaving)');
+  screen.replaceChildren(panel);
+  if (!reducedMotion.matches) {
+    panel.classList.add('is-entering');
+    if (outgoing) {
+      outgoing.className = 'example-panel is-leaving';
+      outgoing.setAttribute('aria-hidden', 'true');
+      screen.append(outgoing);
+      outgoing.addEventListener('animationend', () => outgoing.remove(), { once: true });
+    }
   }
+
+  workbench.dataset.stage = step;
   for (const button of systemButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.system === system));
   }
@@ -107,28 +129,81 @@ function showExample() {
   nextStep.textContent = nextLabels[step];
 }
 
+function updatePlayback() {
+  const playing = stageTimer !== null;
+  const finished = step === stepButtons.length - 1;
+  workbench.classList.toggle('is-playing', playing);
+  playLabel.textContent = playing ? 'Pausar' : finished ? 'Ver de novo' : hasPlayed ? 'Continuar' : 'Reproduzir';
+  playIcon.textContent = playing ? 'Ⅱ' : finished ? '↻' : '▶';
+  screen.setAttribute('aria-live', playing ? 'off' : 'polite');
+}
+
+function pauseExample() {
+  clearTimeout(stageTimer);
+  stageTimer = null;
+  updatePlayback();
+}
+
+function advanceExample() {
+  stageTimer = null;
+  step += 1;
+  if (step < stepButtons.length - 1) {
+    stageTimer = setTimeout(advanceExample, stageDuration);
+  }
+  showExample();
+  updatePlayback();
+}
+
+function playExample({ restart = false } = {}) {
+  autoStart = false;
+  hasPlayed = true;
+  if (restart) step = 0;
+  stageTimer = setTimeout(advanceExample, stageDuration);
+  updatePlayback();
+  showExample();
+}
+
+playButton.addEventListener('click', () => {
+  if (stageTimer !== null) {
+    pauseExample();
+  } else {
+    playExample({ restart: step === stepButtons.length - 1 });
+  }
+});
+
 for (const button of systemButtons) {
   button.addEventListener('click', () => {
+    autoStart = false;
+    pauseExample();
     system = button.dataset.system;
     step = 0;
-    showExample();
+    if (reducedMotion.matches) {
+      showExample();
+      updatePlayback();
+    } else {
+      playExample();
+    }
   });
+}
+
+function pickStep(index) {
+  autoStart = false;
+  pauseExample();
+  step = index;
+  showExample();
+  updatePlayback();
 }
 
 for (const button of stepButtons) {
-  button.addEventListener('click', () => {
-    step = Number(button.dataset.step);
-    showExample();
-  });
+  button.addEventListener('click', () => pickStep(Number(button.dataset.step)));
 }
 
-nextStep.addEventListener('click', () => {
-  step = (step + 1) % stepButtons.length;
-  showExample();
-});
+nextStep.addEventListener('click', () => pickStep((step + 1) % stepButtons.length));
 
 for (const action of document.querySelectorAll('[data-demo-link]')) {
   action.addEventListener('click', () => {
+    autoStart = false;
+    pauseExample();
     const demo = examples[system].demo;
     const activeButton = document.querySelector('#tabs [aria-pressed="true"]');
     const targetButton = document.querySelectorAll('#tabs button')[demo];
@@ -145,3 +220,59 @@ document.getElementById('example-sheet').addEventListener('click', () => {
 for (const element of workbench.querySelectorAll('[data-interactive]')) {
   element.hidden = false;
 }
+
+
+showExample();
+
+if ('IntersectionObserver' in window) {
+  const playOnView = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (autoStart && !reducedMotion.matches && !document.hidden) playExample();
+  }, { threshold: 0.35 });
+  playOnView.observe(workbench);
+
+  const revealOnView = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (!reducedMotion.matches) entry.target.classList.add('scroll-reveal');
+    }
+  }, { threshold: 0.18 });
+
+  for (const element of document.querySelectorAll(
+    '#lab-title, #diagnostico h2, .simcard, #processo h2, .processnav, #avaliacao h2, .leadform, #servicos .service, #ofertas .cards, #lucas .identity'
+  )) {
+    revealOnView.observe(element);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stageTimer !== null) pauseExample();
+});
+
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) pauseExample();
+  screen.querySelector('.is-leaving')?.remove();
+});
+
+document.querySelector('.processnav').addEventListener('click', event => {
+  if (!event.target.closest('[data-process]') || reducedMotion.matches) return;
+  const panel = document.getElementById('processbody');
+  panel.getAnimations().forEach(animation => animation.cancel());
+  panel.animate(
+    [{ opacity: .25, transform: 'translateX(12px)' }, { opacity: 1, transform: 'translateX(0)' }],
+    { duration: 350, easing: 'cubic-bezier(.2,.7,.2,1)' },
+  );
+});
+
+
+document.getElementById('tabs').addEventListener('click', event => {
+  if (!event.target.closest('button') || reducedMotion.matches) return;
+  const demo = document.getElementById('box');
+  demo.getAnimations().forEach(animation => animation.cancel());
+  demo.animate(
+    [{ opacity: .35, transform: 'translateY(9px)' }, { opacity: 1, transform: 'translateY(0)' }],
+    { duration: 320, easing: 'ease-out' },
+  );
+});

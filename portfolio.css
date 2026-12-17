@@ -111,3 +111,90 @@ body { background: #fff; }
   .hero h1 { font-size: clamp(37px, 11vw, 45px); }
   .hero-copy .actions { gap: 8px 16px; }
 }
+
+.workbench-screen { position: relative; overflow: hidden; isolation: isolate; }
+.example-panel.is-leaving {
+  position: absolute;
+  inset: clamp(13px, 2vw, 21px);
+  pointer-events: none;
+  animation: file-out 260ms ease-in both;
+}
+.example-panel.is-entering { animation: file-in 380ms cubic-bezier(.2,.75,.25,1) both; }
+.example-panel.is-entering .example-data > div {
+  animation: line-in 390ms cubic-bezier(.2,.6,.25,1) both;
+}
+.example-panel.is-entering .example-data > div:nth-child(1) { animation-delay: 160ms; }
+.example-panel.is-entering .example-data > div:nth-child(2) { animation-delay: 250ms; }
+.example-panel.is-entering .example-data > div:nth-child(3) { animation-delay: 340ms; }
+.workbench[data-stage="1"] .example-panel.is-entering .pending {
+  animation: flag-in 600ms 270ms ease-out both;
+}
+.workbench[data-stage="2"] .example-file {
+  color: #0d5235;
+  background: #ddf6e7;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.step-choices button {
+  position: relative;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.step-choices button:hover, .system-choices button:hover { background-color: #d8efdf; }
+.system-choices button[aria-pressed="true"]:hover { background: #124637; }
+.step-choices button[aria-pressed="true"] { background: #d9eee2; }
+.is-playing .step-choices button[aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  background: #13835a;
+  transform-origin: left;
+  animation: track-progress var(--step-duration) linear both;
+}
+.is-playing .step-choices button[aria-pressed="true"] { border-color: #accdbc; }
+#play-example {
+  min-width: 104px;
+  min-height: 38px;
+  padding: 5px 9px;
+  border: 1px solid #aacaba;
+  border-radius: 7px;
+  background: #fff;
+}
+#play-example:hover { background: #d8efdf; }
+.play-icon { display: inline-grid; place-items: center; min-width: 14px; }
+.workbench-foot { column-gap: 12px; row-gap: 4px; }
+.workbench-foot a { margin-left: auto; }
+
+.scroll-reveal { animation: section-in 580ms cubic-bezier(.2,.65,.2,1) both; }
+.service.scroll-reveal:nth-child(even) { animation-delay: 80ms; }
+.processnav button { transition: border-color 180ms ease, background-color 180ms ease; }
+.processnav button:hover { border-color: #278363; }
+
+@keyframes file-in {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes file-out {
+  to { opacity: 0; transform: translateY(-14px); }
+}
+@keyframes line-in {
+  from { opacity: 0; transform: translateX(11px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes flag-in {
+  from { background-color: #ffe1bc; }
+  to { background-color: transparent; }
+}
+@keyframes track-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes section-in {
+  from { opacity: .2; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example-panel.is-leaving, .is-playing .step-choices button::after { display: none; }
+}
