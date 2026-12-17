@@ -89,7 +89,7 @@
 <g class="badge"><rect x="382" y="306" width="201" height="74" rx="16" fill="white"/><circle cx="413" cy="342" r="17" fill="#bff8d9"/><path d="M405 342l6 6 11-12" stroke="#026549" fill="none" stroke-width="3"/><text x="441" y="339" font-size="16" font-weight="bold">4 aprovados</text><text x="441" y="359" font-size="14">2 para revisar</text></g></svg>
 </div></div></div>
 <section class="offers" id="avaliacao"><div class="wrap split"><div><div class="tag">Piloto contábil · Avaliação sem compromisso</div><h2>Seu escritório ainda digita lançamentos?</h2><p>Mostre qual processo ocupa sua equipe. Avalio gratuitamente até 10 movimentos fictícios ou anonimizados e aponto até três pendências ou oportunidades de preparação dos dados.</p><p style="margin-top:14px">Depois da análise, combinamos escopo, prazo e preço do piloto. A compatibilidade com o sistema depende do layout vigente e da validação de uma amostra. A classificação e a aprovação contábil permanecem com o escritório.</p><p style="margin-top:14px"><strong>Domínio · Alterdata · Contmatic · SCI · Fortes · outros</strong></p></div><form class="leadform" id="leadform"><h3>Solicitar minha avaliação</h3><div class="fields"><label>Nome<input name="nome" autocomplete="name" required maxlength="100"></label><label>Escritório<input name="escritorio" autocomplete="organization" required maxlength="150"></label><label>E-mail profissional<input type="email" name="email" autocomplete="email" required maxlength="200"></label><label>Sistema contábil<select name="sistema" required><option value="">Selecione</option><option>Domínio</option><option>Alterdata</option><option>Contmatic</option><option>SCI</option><option>Fortes</option><option>Outro / não sei</option></select></label></div><label>Volume aproximado por mês (opcional)<input name="volume" maxlength="100" placeholder="Ex.: 300 movimentos de 2 empresas"></label><label>Qual rotina deseja simplificar?<textarea name="rotina" rows="3" required maxlength="500" placeholder="Descreva a tarefa sem dados de clientes, documentos ou senhas."></textarea></label><label class="checkline"><input type="checkbox" name="marketing" value="sim"> Quero receber também novidades e ofertas futuras da LGL por e-mail (opcional). Posso retirar esta autorização a qualquer momento.</label><p class="fine">A LGL usará os dados para responder à sua solicitação e, somente se você marcar a opção, para comunicações comerciais futuras. Para solicitar acesso, correção ou exclusão dos dados, escreva a <a href="mailto:lucasgomes.dados@gmail.com">lucasgomes.dados@gmail.com</a>. Não envie extratos reais nem dados pessoais de terceiros neste formulário.</p><button class="btn" type="submit">Abrir e-mail com pedido de avaliação ↗</button><p class="fine">O botão abre seu aplicativo de e-mail com o pedido preenchido. Revise e clique em Enviar nele. O site não armazena os dados nem envia o pedido automaticamente.</p><p id="leadstatus" role="status"></p><noscript><p>Envie sua solicitação por e-mail para <a href="mailto:lucasgomes.dados@gmail.com">lucasgomes.dados@gmail.com</a>.</p></noscript></form></div></section>
-<section class="dark" id="lab"><div class="wrap"><div class="tag">Experimente com dados fictícios</div><h2>Laboratório de Automações</h2><p>Escolha um exemplo, processe o arquivo e compare as linhas. Nas sete demonstrações, confira dados fictícios e resultados. No exemplo contábil, baixe apenas a tabela ilustrativa de conferência; o TXT para importação está indisponível até a validação do layout.</p><div id="tabs"></div><div class="box" id="box"></div></div></section>
+<section class="dark" id="lab"><div class="wrap"><div class="tag">Experimente com dados fictícios</div><h2>Laboratório de Automações</h2><p>Escolha um exemplo, processe o arquivo e compare as linhas. Nas sete demonstrações, confira dados fictícios e resultados. No exemplo contábil, após conferir os seis movimentos, baixe um TXT fictício conforme o padrão de layout demonstrado. Antes de usar em uma empresa real, valide as contas, o código do histórico e a importação no sistema.</p><div id="tabs"></div><div class="box" id="box"></div></div></section>
 <section class="wrap" id="servicos"><div class="tag">Serviços</div><h2>Outras rotinas que também podemos simplificar</h2><p>Além da preparação contábil, a LGL atende outros processos de dados e cadastros.</p><div class="grid"><article class="service"><b>01</b><div><h3>Cadastros de clientes</h3><p>Organização de dados para inclusão e atualização nos sistemas, com identificação de campos incompletos.</p></div></article>
 <article class="service"><b>02</b><div><h3>Cadastros de produtos</h3><p>Preparação de listas, SKUs, descrições, unidades e preços para importação em lote.</p></div></article>
 <article class="service"><b>03</b><div><h3>Alimentação de CRM</h3><p>Dados de contatos e oportunidades organizados para o formato exigido pelo CRM.</p></div></article>
@@ -173,12 +173,44 @@ const ledger=[
  ['08/04/2026','Internet • I004','-89,90','94003','91001','Pagamento da fatura I004 de internet da Rede Exemplo C, competência 04/2026.'],
  ['09/04/2026','Recebimento • F005','520,00','91001','92001','Recebimento da fatura fictícia F005 da Loja Exemplo D por transferência bancária.'],
  ['10/04/2026','Transferência • P006','-200,00','93001','91001','Quitação da duplicata fictícia D006 do Fornecedor Exemplo E, já reconhecida em 03/2026.']]
+function montarTxtContabil(movimentos){
+ const contasDemo=new Set(['91001','92001','93001','94001','94002','94003']);
+ if(!Array.isArray(movimentos)||movimentos.length!==6)throw new Error('A demonstração exige os seis movimentos conferidos.');
+ let anterior='';
+ const linhas=movimentos.map(([data,referencia,valorOrig,debito,credito,descricao])=>{
+  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(data))throw new Error('Data inválida.');
+  const [d,m,a]=data.split('/').map(Number),dt=new Date(Date.UTC(a,m-1,d));
+  if(dt.getUTCFullYear()!==a||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)throw new Error('Data inválida.');
+  const chave=data.slice(6)+data.slice(3,5)+data.slice(0,2);
+  if(chave<anterior)throw new Error('Ordem cronológica inválida.');
+  anterior=chave;
+  if(!contasDemo.has(debito)||!contasDemo.has(credito)||debito===credito)throw new Error('Conta fictícia inválida.');
+  if(!/^-?\d+,\d{2}$/.test(valorOrig))throw new Error('Valor inválido.');
+  const valor=valorOrig.replace(/^-/,'');
+  if(!/[1-9]/.test(valor))throw new Error('Valor deve ser positivo.');
+  const historico=descricao.trim().toUpperCase();
+  if(!historico||/[;\t\r\n\u0000-\u001f]/.test(historico)||/\b(?:NULL|NONE)\b|A IDENTIFICAR|NÃO IDENTIFICADO|A CONFERIR|AJUSTE PARA FECHAR SALDO|DIFERENÇA A APURAR|LANÇAMENTO PROVISÓRIO/.test(historico))throw new Error('Histórico inválido.');
+  const linha=[data,debito,credito,valor,'257',historico,'','','',''].join(';');
+  if(linha.split(';').length!==10||!linha.endsWith(';;;;'))throw new Error('Estrutura inválida.');
+  return linha;
+ });
+ const texto=linhas.join('\r\n')+'\r\n';
+ const extras='€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
+ const bytes=Uint8Array.from(Array.from(texto,ch=>{
+  const n=ch.codePointAt(0);
+  if(n<=127||(n>=160&&n<=255))return n;
+  const i=extras.indexOf(ch);
+  if(i>=0&&!(n>=128&&n<160))return 128+i;
+  throw new Error('Caractere não representável em Windows-1252.');
+ }));
+ return {texto,bytes};
+}
 function labPlus(i,cta){
  const dom=i===4,file=['rd_marketing','rd_crm','dominio_demo'][i-2],title=['RD Station Marketing','RD Station CRM','Domínio Sistemas'][i-2]
  const data=dom?{h:['Data','Movimento','Valor (R$)'],rows:ledger.map(r=>r.slice(0,3))}:contacts(i===2)
  const save=(part,h,r)=>download(file+'_'+part+'.csv',dataToCSV(h,r),'text/csv;charset=utf-8')
- const info=dom?'Extrato fictício de abril de 2026 → lançamentos com débito, crédito e histórico. Confira os documentos para liberar a tabela de conferência.':i===2?'Organize os contatos por e-mail e preserve a origem de cada lead.':'Vincule cada contato à sua organização e confira telefones divergentes.'
- box.innerHTML='<div class="row"><h3>'+title+'</h3><button id="raw">↓ Baixar entrada fictícia</button></div><p>'+info+'</p><small>Simulação não homologada. '+(dom?'Contas inventadas. Layout de importação ainda não validado. Não há TXT para importação nesta demonstração.':'Telefones fictícios. A verificação é de formato e duplicidade. Nenhuma mensagem é enviada.')+'</small><div class="tables"><div class="panel"><b>01　Entrada · '+file+'.csv</b><div id="before">'+table(data.h,data.rows)+'</div></div><div class="panel after" id="after" aria-live="polite"><b>02　Resultado</b><div class="empty"><b>↓</b>Processe as 6 linhas para ver a saída.</div></div></div><div id="docs"></div><div class="row"><div class="actions" id="controls"><button id="go" class="btn">Processar arquivo →</button></div>'+cta+'</div>'
+ const info=dom?'Extrato fictício de abril de 2026 → lançamentos com débito, crédito e histórico. Confira os documentos para liberar o TXT demonstrativo.':i===2?'Organize os contatos por e-mail e preserve a origem de cada lead.':'Vincule cada contato à sua organização e confira telefones divergentes.'
+ box.innerHTML='<div class="row"><h3>'+title+'</h3><button id="raw">↓ Baixar entrada fictícia</button></div><p>'+info+'</p><small>Simulação não homologada. '+(dom?'Contas fictícias. TXT conforme o padrão de layout informado à LGL (histórico 257); importação real não testada. Confirme o layout, o histórico e o plano de contas da sua empresa. Não importe este exemplo.':'Telefones fictícios. A verificação é de formato e duplicidade. Nenhuma mensagem é enviada.')+'</small><div class="tables"><div class="panel"><b>01　Entrada · '+file+'.csv</b><div id="before">'+table(data.h,data.rows)+'</div></div><div class="panel after" id="after" aria-live="polite"><b>02　Resultado</b><div class="empty"><b>↓</b>Processe as 6 linhas para ver a saída.</div></div></div><div id="docs"></div><div class="row"><div class="actions" id="controls"><button id="go" class="btn">Processar arquivo →</button></div>'+cta+'</div>'
  linkAll()
  $('#raw').onclick=()=>save('entrada',data.h,data.rows)
  const a=$('#after'),resolved=new Set()
@@ -195,17 +227,21 @@ function labPlus(i,cta){
    const sum=ready.reduce((s,r)=>s+amount(r),0)
    const balance=ledger.reduce((s,r)=>s+Number(r[2].replace(',','')),0)
    a.innerHTML+=table(['Data','Débito','Crédito','Valor (R$)'],ready.map(r=>[r[0].slice(0,5),r[3],r[4],r[2].replace('-','')]))+'<b>Débitos = créditos · '+money(sum/100)+'</b><p>Variação no extrato · '+money(balance/100)+'</p><details><summary>Ver contas e históricos</summary><small>91001 Banco · 92001 Clientes · 93001 Fornecedores · 94001 Tarifas · 94002 Materiais · 94003 Internet</small>'+ready.map(r=>'<p><strong>'+r[0]+'</strong> · '+r[5]+'</p>').join('')+'</details>'
-   if(bad.length)$('#docs').innerHTML='<h3>Confira os documentos fictícios</h3><p>A tabela de conferência completa fica bloqueada até que todas as pendências sejam resolvidas.</p>'+bad.map(j=>'<div class="proof"><span>'+(j===2?'P003 · Nota M003 de materiais de escritório, paga à vista por R$ 125,00.':'P006 · Duplicata D006 de R$ 200,00 já registrada em março. A transferência quita a dívida.')+'</span><button class="btn" data-proof="'+j+'">'+(j===2?'Vincular nota':'Confirmar baixa')+'</button></div>').join('')
-   else $('#docs').innerHTML='<div class="proof"><b>6 de 6 movimentos conferidos. Tabela ilustrativa liberada; importação não homologada.</b></div>'
+   if(bad.length)$('#docs').innerHTML='<h3>Confira os documentos fictícios</h3><p>O TXT demonstrativo fica bloqueado até que todas as pendências sejam resolvidas.</p>'+bad.map(j=>'<div class="proof"><span>'+(j===2?'P003 · Nota M003 de materiais de escritório, paga à vista por R$ 125,00.':'P006 · Duplicata D006 de R$ 200,00 já registrada em março. A transferência quita a dívida.')+'</span><button class="btn" data-proof="'+j+'">'+(j===2?'Vincular nota':'Confirmar baixa')+'</button></div>').join('')
+   else $('#docs').innerHTML='<div class="proof"><b>6 de 6 movimentos conferidos. TXT fictício liberado. Importação real não homologada.</b></div>'
    box.querySelectorAll('[data-proof]').forEach(b=>b.onclick=()=>{resolved.add(+b.dataset.proof);show();(box.querySelector("[data-proof]")||$("#out")).focus({preventScroll:true})})
   }else a.innerHTML+=table(data.out,data.good)+'<small>O primeiro cadastro foi preservado. As duas linhas sinalizadas ficam fora do CSV.</small>'
-  $('#controls').innerHTML=(dom&&bad.length?'':'<button id="out" class="btn">↓ Baixar '+(dom?'CSV de conferência (não importar)':'saída CSV')+'</button>')+'<button id="report">↓ Relatório</button><button id="again">Reiniciar</button>'
+  $('#controls').innerHTML=(dom&&bad.length?'':'<button id="out" class="btn">↓ Baixar '+(dom?'TXT demonstrativo (não importar)':'saída CSV')+'</button>')+'<button id="report">↓ Relatório</button><button id="again">Reiniciar</button>'
   $('#again').onclick=()=>render(i)
   $('#report').onclick=()=>save('validacao',['Linha',dom?'Movimento':'E-mail','Resultado'],report)
   if($('#out'))$('#out').onclick=()=>{
    if(!dom)return save('saida',data.out,data.good)
    if(ready.length!==ledger.length)return
-   return save('CONFERENCIA_FICTICIA_NAO_IMPORTAR',['Data','Débito fictício','Crédito fictício','Valor (R$)','Histórico fictício'],ready.map(([date,ref,v,d,c,desc])=>[date,d,c,v.replace('-',''),desc]))
+   try{
+    const {bytes}=montarTxtContabil(ready);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'text/plain;charset=windows-1252'})),b=document.createElement('a');
+    b.href=url;b.download='LGL_DOMINIO_DEMONSTRACAO_NAO_IMPORTAR.txt';document.body.appendChild(b);b.click();b.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   }catch(e){$('#docs').textContent='Arquivo bloqueado: '+e.message;}
   }
  }
  $('#go').onclick=()=>{
