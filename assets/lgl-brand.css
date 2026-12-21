@@ -1,0 +1,9 @@
+.lgl-brand-header {
+  background-color: #f7f7f7;
+}
+
+.lgl-brand-image {
+  display: block;
+  width: clamp(106px, 19vw, 150px);
+  height: auto;
+}

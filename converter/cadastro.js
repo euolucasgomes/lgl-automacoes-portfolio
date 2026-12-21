@@ -43,7 +43,9 @@
   }
   manage.hidden = false;
   event('visita');
-  document.getElementById('cta').addEventListener('click', () => event('clique_avaliacao'));
+  for (const link of document.querySelectorAll('#cta, [data-avaliacao]')) {
+    link.addEventListener('click', () => event('clique_avaliacao'));
+  }
 
   const bytes = base64 => Uint8Array.from(atob(base64.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const hash = new URLSearchParams(location.hash.slice(1));
