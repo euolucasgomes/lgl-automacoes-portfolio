@@ -37,7 +37,10 @@
         .map(value => value.toString(16).padStart(2, '0')).join('');
       sessionStorage.setItem('lgl.pending', nonce);
       uploadStatus.textContent = 'Abrindo a confirmação por e-mail…';
-      location.assign(googleWebApp + '?sessao=' + nonce);
+      const cadastro = new URL(googleWebApp);
+      cadastro.searchParams.set('authuser', '0');
+      cadastro.searchParams.set('sessao', nonce);
+      location.assign(cadastro.href);
     } catch {
       status.textContent = uploadStatus.textContent =
         'Abra o conversor em um navegador que permita armazenar a sessão e tente novamente.';
