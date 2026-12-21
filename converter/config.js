@@ -1,4 +1,4 @@
 window.LGL_CONVERT = Object.freeze({
-  googleWebApp: '',
-  publicKeySpki: '',
+  googleWebApp: 'https://script.google.com/macros/s/AKfycbyY-8n7YtGGh9hdVfpwnH8fVAtu0csZTy6pK4tRueqW-rQI8aCIotD34c8tC7tEfUDh/exec',
+  publicKeySpki: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxbcNHyRbLE6+E8t5yWc5ZhbstqoLEs4FRz7dReogjm7EHAxIyTFfLn1zzVh2Ljlbl2x7z5xSzNeIvips6E8RWaw5dhzX0cuYA75laxCVtATOlcab9gS0GBUNx1Nq29MWPyO4K0zxDKVjOmzqqkPGf57/QY//2GIvo95l4DMhoax/JwKAC2cQKVNZEaX4EcnNrYeE9m7oZ556IVqzE4iep0AO9PghubNcpVqq3nHK8k0Y1IAOcFfbSe0gDwBz62X5Haan/I/puedIZHxKlB/xFMItvtwLkDhxFy2FUISCuXxz5nw2tx7Hy//Y3rywqyRXqaSJ9XVse6Km8zLOr58OnwIDAQAB',
 });
