@@ -102,6 +102,29 @@ function salvaCadastro(ticket, data, nonce) {
   });
 }
 
+function prepararLgl() {
+  requireOwner_();
+  setupLgl_();
+}
+
+function testarEnviosLgl() {
+  requireOwner_();
+  rotinasLgl_();
+}
+
+function ativarCadenciaLgl() {
+  requireOwner_();
+  if (!ScriptApp.getProjectTriggers().some(trigger => trigger.getHandlerFunction() === 'rotinasLgl_')) {
+    ScriptApp.newTrigger('rotinasLgl_').timeBased().everyHours(1).create();
+  }
+}
+
+function requireOwner_() {
+  if (Session.getActiveUser().getEmail().toLowerCase() !== MAILBOX) {
+    throw Error('Apenas a conta da LGL pode administrar esta rotina.');
+  }
+}
+
 function setupLgl_() {
   if (Session.getEffectiveUser().getEmail().toLowerCase() !== MAILBOX) throw Error('Use a conta Gmail da LGL.');
   const props = PropertiesService.getScriptProperties();
