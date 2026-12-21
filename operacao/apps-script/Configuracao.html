@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LGL Convert | Configuração</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#043a30;margin:2rem auto;padding:0 1rem;max-width:36rem}
+form,label{display:grid;gap:.5rem}
+input,textarea,button{font:inherit;padding:.6rem}
+</style>
+</head>
+<body>
+<h1>Configuração do LGL Convert</h1>
+<form>
+  <label>URL da implantação <input name="endpoint" type="url" required></label>
+  <button type="submit">Gerar e salvar chaves</button>
+</form>
+<p id="status" role="status"></p>
+<label id="result" hidden>Chave pública para o portfólio <textarea id="publicKey" rows="5" readonly></textarea></label>
+<script>
+'use strict';
+const form = document.querySelector('form');
+const status = document.getElementById('status');
+function b64(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer)));
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  button.disabled = true;
+  status.textContent = 'Gerando chaves…';
+  try {
+    const pair = await crypto.subtle.generateKey({
+      name:'RSASSA-PKCS1-v1_5', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256',
+    }, true, ['sign','verify']);
+    const publicKey = b64(await crypto.subtle.exportKey('spki', pair.publicKey));
+    const privateBytes = b64(await crypto.subtle.exportKey('pkcs8', pair.privateKey));
+    const privateKey = '-----BEGIN PRIVATE KEY-----\n' + privateBytes.match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----';
+    google.script.run
+      .withSuccessHandler(key => {
+        document.getElementById('publicKey').value = key;
+        document.getElementById('result').hidden = false;
+        status.textContent = 'Configuração salva. Copie apenas a chave pública.';
+        button.disabled = false;
+      })
+      .withFailureHandler(error => {
+        status.textContent = error?.message || 'Não foi possível salvar.';
+        button.disabled = false;
+      })
+      .configurarLgl(form.elements.endpoint.value, privateKey, publicKey);
+  } catch (_) {
+    status.textContent = 'Não foi possível gerar as chaves neste navegador.';
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
