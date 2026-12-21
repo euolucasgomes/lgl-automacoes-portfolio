@@ -7,6 +7,10 @@ const DAY = 1440 * MINUTE;
 const VISITS = ['visita','demo_concluida','teste_concluido','clique_avaliacao'];
 
 function doGet(e) {
+  if (e.parameter.admin === '1') {
+    requireOwner_();
+    return HtmlService.createHtmlOutputFromFile('Configuracao').setTitle('LGL Convert | Configuração');
+  }
   if (VISITS.includes(e.parameter.evento)) {
     try {
       recordEvent_(e.parameter.evento);
@@ -99,6 +103,26 @@ function salvaCadastro(ticket, data, nonce) {
     storeContact_(login.email, {nome, escritorio, sistema}, data.marketing === true);
     props.deleteProperty('ticket:' + ticket);
     return CONVERTER + '#acesso=' + payload + '.' + Utilities.base64EncodeWebSafe(sig).replace(/=+$/, '');
+  });
+}
+
+function configurarLgl(endpoint, privateKey, publicKey) {
+  requireOwner_();
+  const own = (ScriptApp.getService().getUrl() || '').replace(/\/dev$/, '/exec');
+  if (endpoint !== own || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
+    throw Error('Informe o endereço /exec desta implantação.');
+  }
+  return withLock_(() => {
+    const props = PropertiesService.getScriptProperties();
+    const saved = props.getProperty('LGL_PUBLIC_KEY');
+    if (saved) return saved;
+    if (typeof privateKey !== 'string' || privateKey.length > 2500 ||
+        typeof publicKey !== 'string' || !/^[A-Za-z0-9+/=]{300,600}$/.test(publicKey)) {
+      throw Error('Chave inválida.');
+    }
+    Utilities.computeRsaSha256Signature('LGL Convert', privateKey);
+    props.setProperties({LGL_SIGNING_KEY:privateKey, LGL_PUBLIC_KEY:publicKey, LGL_PUBLIC_URL:endpoint});
+    return publicKey;
   });
 }
 
