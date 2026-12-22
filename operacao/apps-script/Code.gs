@@ -198,9 +198,9 @@ function sendJob_(job, endpoint) {
   const messages = [
     ['LGL Convert | Autorização comercial registrada', 'Nome: ' + contact.nome + '\nEscritório: ' + contact.escritorio +
       '\nE-mail confirmado: ' + contact.email + '\nAutorizado em: ' + new Date(job.grant.at).toISOString()],
-    ['Seu acesso ao LGL Convert', 'Olá, ' + first + '! Obrigado por testar o LGL Convert. Baixe o modelo e use uma amostra de até 10 movimentos. A ferramenta mostra o débito, o crédito e o que precisa ser revisto.\n\n' + CONVERTER],
-    ['Qual etapa dá mais trabalho para sua equipe?', 'Olá, ' + first + '! Na hora de preparar lançamentos, o que toma mais tempo: organizar os extratos, aplicar as regras das contas ou corrigir pendências? Se puder, conte para mim respondendo a este e-mail.'],
-    ['Quer testar com um lote do seu escritório?', 'Olá, ' + first + '! Podemos avaliar um piloto. Você envia os documentos como os recebe e a LGL aplica as regras combinadas e devolve o TXT com as pendências para conferência.\n\n' + HOME + '#avaliacao'],
+    ['Menos digitação no próximo fechamento', 'Olá, ' + first + '! Aqui é o Lucas, da LGL Labs. Se sua equipe redigita lançamentos para o Domínio, teste o LGL Convert com uma amostra fictícia. A demo mostra o TXT e o que precisa ser conferido. Assim você consegue avaliar onde pode sobrar tempo para revisar o fechamento.\n\nTestar a demonstração: ' + CONVERTER + '#teste'],
+    ['O que toma mais tempo no seu fechamento?', 'Olá, ' + first + '! Qual parte do fechamento mais ocupa sua equipe hoje: organizar os extratos, redigitar os lançamentos ou revisar pendências? Me responda com a etapa que mais pesa. A partir dela, posso sugerir o que faz sentido testar em um lote.'],
+    ['Vale testar em uma empresa ou competência?', 'Olá, ' + first + '! Podemos começar com um piloto pago em uma empresa ou competência. Você envia os extratos ou planilhas do fechamento. A LGL aplica as regras combinadas e devolve o TXT para conferência e importação no Domínio, com as pendências separadas. Assim sua equipe compara o esforço com o fluxo atual antes de decidir sobre o mensal.\n\nAvaliar o piloto: ' + HOME + '?interesse=mensal#avaliacao'],
   ];
   const [subject, body] = messages[stage];
   if (stage && !withLock_(() => {
