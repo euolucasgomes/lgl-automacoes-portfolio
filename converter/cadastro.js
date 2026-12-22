@@ -1,114 +1,50 @@
 'use strict';
-
 (() => {
-  const { googleWebApp, publicKeySpki } = window.LGL_CONVERT;
-  const access = document.getElementById('accessLink');
-  const status = document.getElementById('accessStatus');
-  const uploadStatus = document.getElementById('loadstatus');
-  const file = document.getElementById('file');
-  const drop = document.getElementById('drop');
-  const manage = document.getElementById('manageAccess');
-  let accessUntil = 0;
-  const enabled = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(googleWebApp) && publicKeySpki;
-  const unlocked = () => Date.now() < accessUntil;
-  const event = (kind) => {
-    if (enabled) void fetch(googleWebApp + '?evento=' + encodeURIComponent(kind), {
-      mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
-    }).catch(() => {});
+  const url = window.LGL_CONVERT.googleWebApp;
+  const form = document.querySelector('#lead');
+  const workspace = document.querySelector('.workspace');
+  const status = document.querySelector('#feedback');
+  const btn = form.querySelector('button');
+  let ready = false;
+  const event = kind => {
+    fetch(url+'?evento='+encodeURIComponent(kind), {mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
   };
-  window.lglCadastro = { unlocked, event };
-
-  function updateAccess() {
-    const ready = unlocked();
-    file.disabled = !ready;
-    drop.hidden = !ready;
-    access.hidden = ready;
-  }
-
-  if (!enabled) {
-    status.textContent = uploadStatus.textContent = 'O cadastro está indisponível nesta versão. Você pode testar a demonstração com dados fictícios.';
-    return;
-  }
-
-  function openCadastro(event) {
-    event.preventDefault();
-    try {
-      const nonce = [...crypto.getRandomValues(new Uint8Array(24))]
-        .map(value => value.toString(16).padStart(2, '0')).join('');
-      sessionStorage.setItem('lgl.pending', nonce);
-      uploadStatus.textContent = 'Abrindo a confirmação por e-mail…';
-      const cadastro = new URL(googleWebApp);
-      cadastro.searchParams.set('authuser', '0');
-      cadastro.searchParams.set('sessao', nonce);
-      location.assign(cadastro.href);
-    } catch {
-      status.textContent = uploadStatus.textContent =
-        'Abra o conversor em um navegador que permita armazenar a sessão e tente novamente.';
-    }
-  }
-
-  for (const link of [access, manage]) {
-    link.addEventListener('click', openCadastro);
-  }
-  manage.hidden = false;
+  window.lglCadastro = {unlocked:()=>ready,event};
   event('visita');
-  for (const link of document.querySelectorAll('#cta, [data-avaliacao]')) {
-    link.addEventListener('click', () => event('clique_avaliacao'));
+  document.querySelectorAll('#cta, [data-avaliacao]').forEach(link=>link.addEventListener('click',()=>event('clique_avaliacao')));
+  function open(start) {
+    ready = true;
+    form.hidden = true;
+    workspace.hidden = false;
+    document.querySelector('#file').disabled = false;
+    document.querySelector('#drop').hidden = false;
+    if(start) {
+      document.querySelector('#demo').click();
+      workspace.scrollIntoView({block:'start'});
+    }
   }
-
-  const bytes = base64 => Uint8Array.from(atob(base64.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-  const hash = new URLSearchParams(location.hash.slice(1));
-  const incoming = hash.get('acesso');
-
-  async function restoreAccess() {
-    const pending = sessionStorage.getItem('lgl.pending');
-    const token = incoming || sessionStorage.getItem('lgl.access');
-    if (!token) return;
-
-    const [nonce, signedExpiry, signature] = token.split('.');
-    const expires = Number(signedExpiry);
-    const expected = incoming ? pending : sessionStorage.getItem('lgl.verifiedNonce');
-    if (!signature || !nonce || nonce !== expected || !Number.isSafeInteger(expires) || expires <= Date.now()) {
-      throw new Error('Acesso expirado ou inválido');
+  try { if(Number(sessionStorage.getItem('lgl.simple'))>Date.now()) open(false); } catch {}
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(btn.disabled || ready) return;
+    const fields = form.elements;
+    const nome = fields.nome.value.trim();
+    const email = fields.email.value.trim();
+    if (!nome || /[<>]/.test(nome) || !/^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(email)) {
+      status.textContent='Confira o nome e o endereço de e-mail.';return;
     }
-
-    const algorithm = {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'};
-    const key = await crypto.subtle.importKey('spki', bytes(publicKeySpki), algorithm, false, ['verify']);
-    const message = new TextEncoder().encode(nonce + '.' + signedExpiry);
-    if (!await crypto.subtle.verify(algorithm.name, key, bytes(signature), message)) {
-      throw new Error('Assinatura inválida');
-    }
-
-    sessionStorage.setItem('lgl.access', token);
-    sessionStorage.setItem('lgl.verifiedNonce', nonce);
-    sessionStorage.removeItem('lgl.pending');
-    accessUntil = expires;
-    updateAccess();
-    status.textContent = 'E-mail confirmado. Sua planilha está liberada nesta sessão.';
-    if (incoming) {
-      history.replaceState(null, '', location.pathname + location.search + '#drop');
-      uploadStatus.textContent = 'E-mail confirmado. Selecione seu arquivo XLSX.';
-      drop.focus({preventScroll: true});
-      drop.scrollIntoView({block: 'center'});
-    }
-    setTimeout(() => {
-      updateAccess();
-      status.textContent = uploadStatus.textContent = 'Sua sessão expirou. Confirme seu e-mail novamente.';
-    }, expires - Date.now() + 100);
-  }
-  restoreAccess().catch(() => {
-    accessUntil = 0;
-    updateAccess();
-    if (incoming) {
-      history.replaceState(null, '', location.pathname + location.search);
-      access.focus();
-    }
-    status.textContent = uploadStatus.textContent =
-      'Não foi possível validar a sessão. Confirme seu e-mail novamente nesta mesma aba.';
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted && uploadStatus.textContent === 'Abrindo a confirmação por e-mail…') {
-      uploadStatus.textContent = '';
-    }
+    btn.disabled=true;
+    btn.textContent='Liberando…';
+    status.textContent='';
+    try {
+      const body=new URLSearchParams({form:'lgl-v2',nome,email,aceite:fields.aceite.checked?'1':'0',website:fields.website.value});
+      const res=await fetch(url,{method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
+      if (!res.ok || (await res.text()).trim()!=='ok') throw Error();
+      try { sessionStorage.setItem('lgl.simple',String(Date.now()+3600000)); } catch {}
+      form.reset();
+      open(true);
+    } catch {
+      status.textContent='Não foi possível liberar o teste. Confira os dados e tente novamente.';
+    } finally {btn.disabled=false;btn.textContent='Testar agora →';}
   });
 })();
