@@ -82,6 +82,7 @@
 </style>
 <link rel="stylesheet" href="portfolio.css?v=2">
 <link rel="stylesheet" href="assets/lgl-brand.css">
+<link rel="canonical" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/"><link rel="alternate" hreflang="pt-BR" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/"><link rel="alternate" hreflang="en" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/en/"><link rel="alternate" hreflang="es" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/es/"><link rel="alternate" hreflang="x-default" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/">
 </head>
 <body>
 <a href="#inicio" class="skip">Pular para o conteúdo</a><header class="site-header lgl-brand-header"><nav class="wrap" aria-label="Navegação principal"><a href="#" class="logo" aria-label="LGL Labs, início"><img class="lgl-brand-image" alt="LGL Labs" width="1600" height="647" src="assets/lgl-labs.webp"></a><button id="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links" class="actions"><a href="#diagnostico">Simulador</a><a href="#lab">Demonstração</a><a href="#avaliacao">Avaliação contábil</a><a href="#servicos">Serviços</a><a href="#ofertas">Preços</a><a href="#lucas">Sobre</a><a class="btn" href="#avaliacao">Avaliar meu fechamento ↗</a></div></nav></header>
@@ -176,7 +177,7 @@
 <details><summary>Posso usar a planilha atual?</summary><p>Sim. Começamos pelos cabeçalhos e alguns registros fictícios. Nunca envie senhas.</p></details>
 <details><summary>Meu sistema precisa aceitar importação?</summary><p>Sim, para importar em lote. Precisamos conferir o modelo vigente e testar uma amostra no destino antes de afirmar compatibilidade.</p></details>
 <details><summary>É possível alimentar o CRM automaticamente?</summary><p>Depende das integrações disponíveis. O piloto prepara o arquivo. A sincronização contínua exige uma avaliação separada.</p></details></div></section></main>
-<footer class="dark"><div class="wrap"><h2>Qual rotina está tomando o tempo da sua equipe?</h2><p>Conte qual sistema você usa, o volume e onde o trabalho emperra.</p><div class="row"><a class="btn bright" data-wa="uma rotina que toma tempo da minha equipe">Falar com Lucas no WhatsApp ↗</a><small>LGL Labs · Brasília, DF</small><a href="#">Voltar ao topo ↑</a></div></div></footer>
+<footer class="dark"><div class="wrap"><h2>Qual rotina está tomando o tempo da sua equipe?</h2><p>Conte qual sistema você usa, o volume e onde o trabalho emperra.</p><div class="row"><a class="btn bright" data-wa="uma rotina que toma tempo da minha equipe">Falar com Lucas no WhatsApp ↗</a><small>LGL Labs · Brasília, DF</small><a href="#">Voltar ao topo ↑</a></div></div><div class="wrap"><nav aria-label="Idiomas" style="display:flex;flex-wrap:wrap;gap:.8rem;margin-top:12px"><a lang="en" href="en/">English</a> <a lang="es" href="es/">Español</a></nav></div></footer>
 <script>
 const dataToCSV=(header,rows)=>[header,...rows].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
 function download(name,text,mime){const blob=new Blob(['\ufeff',text],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
