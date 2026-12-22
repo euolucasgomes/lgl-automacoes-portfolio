@@ -11,15 +11,38 @@
 #plano-mensal .btn{margin-top:16px}
 </style><link rel="stylesheet" href="../assets/lgl-brand.css">
 <link rel="canonical" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/converter/"><link rel="alternate" hreflang="pt-BR" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/converter/"><link rel="alternate" hreflang="en" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/en/convert/"><link rel="alternate" hreflang="es" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/es/convertir/"><link rel="alternate" hreflang="x-default" href="https://euolucasgomes.github.io/lgl-automacoes-portfolio/converter/">
-</head>
+<style>
+#lead{margin:0 0 24px;padding:clamp(16px,3vw,30px)}
+#lead h3{margin:0 0 16px;font-size:21px}
+.fields{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:16px}
+.fields label{font-size:14px;font-weight:600;min-width:0}
+.fields label input{display:block;width:100%;border:1px solid #94aaa8;border-radius:9px;padding:12px;margin-top:6px;background:white;color:#102b2a;font:400 16px system-ui}
+.fields button{min-height:48px}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:18px 0 8px;font-size:14px;cursor:pointer}
+.opt input{width:18px;height:18px;flex:none;accent-color:#007962}
+#feedback{color:#9f3714;font-weight:600;margin-top:8px}
+@media(max-width:680px){.fields{grid-template-columns:1fr}}
+</style></head>
 <body>
 <header class="lgl-brand-header"><nav class="wrap" aria-label="Navegação principal"><a class="brand" href="../" aria-label="LGL Labs, início"><img class="lgl-brand-image" src="../assets/lgl-labs.webp" width="1600" height="647" alt="LGL Labs"></a><a class="navlink" href="../#avaliacao">Solicitar avaliação ↗</a></nav></header>
 <section class="hero"><div class="wrap"><div><div class="eyebrow"><span class="dot"></span>LGL Convert · Para quem fecha no Domínio</div><h1>Menos digitação no fechamento.<br><em>Mais tempo para conferir.</em></h1><p>Veja como sua equipe pode aproveitar uma planilha de lançamentos para gerar o TXT do Domínio e identificar o que precisa de revisão.</p><a class="btn white" href="#teste">Testar com dados fictícios ↓</a> <a class="mensal-link" href="#plano-mensal">Avaliar um piloto ↓</a></div><div class="pipeline" aria-label="Planilha, validação e TXT"><div class="node"><strong>XLSX</strong>Planilha</div><span class="arrow">→</span><div class="node"><strong>✓</strong>Validação</div><span class="arrow">→</span><div class="node"><strong>TXT</strong>Exportação</div></div></div></section>
-<main class="wrap" id="teste"><div class="intro"><div><h2>Veja o que sua equipe recebe para conferir</h2><p>A demonstração com dados fictícios é aberta. Confirme seu e-mail para testar com uma planilha própria de até 10 movimentos fictícios ou anonimizados.</p></div><div class="chip">Processamento local · até 10 linhas</div></div>
-<div class="workspace"><aside class="panel side">
+<main class="wrap" id="teste"><div class="intro"><div><h2>Veja o que sua equipe recebe para conferir</h2><p>Use a demonstração ou carregue uma planilha com até 10 movimentos fictícios ou anonimizados.</p></div><div class="chip">Processamento local · até 10 linhas</div></div>
+<form class="panel" id="lead" method="post">
+<h3>Teste grátis o LGL Convert</h3>
+<div class="fields">
+<label>Nome<input name="nome" autocomplete="name" maxlength="100" required placeholder="Seu nome"></label>
+<label>E-mail<input type="email" name="email" autocomplete="email" maxlength="200" required placeholder="voce@empresa.com.br"></label>
+<input type="text" hidden name="website" tabindex="-1" autocomplete="off">
+<button class="btn" type="submit">Testar agora →</button>
+</div>
+<label class="opt"><input type="checkbox" name="aceite"> Aceito receber e-mails comerciais da LGL Labs sobre automação contábil e serviços. Posso cancelar quando quiser. (Opcional)</label>
+<div class="note">Nome e e-mail liberam o acesso imediato. A planilha fica no seu navegador. <a href="mailto:lucasgomes.dados@gmail.com">Privacidade e exclusão de dados</a></div>
+<div role="status" id="feedback" aria-live="polite"></div>
+</form>
+<div class="workspace" hidden><aside class="panel side">
 <div><div class="step"><i>1</i> Baixe o modelo</div><p>Três abas: movimentações, plano de contas e regras contábeis.</p><a href="LGL_Modelo_Contabil.xlsx" class="btn full light" download>↓ Baixar planilha XLSX</a></div>
-<div class="line"><div class="step"><i>2</i> Carregue sua planilha</div><p>Substitua os exemplos e confirme os códigos reduzidos da empresa de teste.</p><a class="btn full white" href="#cadastro" id="accessLink">Liberar minha planilha</a><label hidden class="drop" id="drop" tabindex="0"><span>↑</span> Escolher arquivo XLSX<input id="file" type="file" disabled accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="loadstatus" class="statusline" role="status"></div><details><summary>O Google não conseguiu abrir o cadastro?</summary><p class="note">Abra o LGL Convert em uma aba privada e toque em “Liberar minha planilha” novamente. Termine a confirmação e volte ao conversor na mesma aba.</p></details></div>
-<div class="line"><div class="step"><i>3</i> Ou experimente agora</div><p>Veja a validação usando dados fictícios, sem preencher nada.</p><div class="demoactions"><button id="demo" class="btn full">▶ Executar demonstração</button><button id="demoError" class="btn full white">Ver exemplo com pendência</button></div></div>
+<div class="line"><div class="step"><i>2</i> Carregue sua planilha</div><p>Substitua os exemplos e confirme os códigos reduzidos da empresa de teste.</p><label hidden class="drop" id="drop" tabindex="0"><span>↑</span> Escolher arquivo XLSX<input id="file" type="file" disabled accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><div id="loadstatus" class="statusline" role="status"></div></div>
+<div class="line"><div class="step"><i>3</i> Ou experimente agora</div><p>Veja a validação com dados fictícios.</p><div class="demoactions"><button id="demo" class="btn full">▶ Executar demonstração</button><button id="demoError" class="btn full white">Ver exemplo com pendência</button></div></div>
 <details><summary>Como preencher as regras</summary><ol><li>Na aba Plano de contas, indique códigos reduzidos analíticos e marque bancos como BANCO.</li><li>Na aba Regras, informe o débito/crédito para cada operação; BANCO e DESTINO são os códigos informados nas movimentações.</li><li>Na aba Movimentações, use a operação e os códigos da empresa. Em transferências, preencha também o destino.</li><li>Os dados da planilha de exemplo são fictícios; não importe com esses códigos em uma empresa real.</li></ol></details>
 <div class="safety"><b>✓</b><span>O arquivo não é enviado a servidores. Não utilize dados reais de terceiros nesta ferramenta.</span></div></aside>
 <section class="panel result" aria-label="Resultado da validação"><div class="resultbar"><div><h3>Validação do lote</h3><p id="sourceName">Aguardando planilha</p></div><span class="chip" id="statusChip">Pronto para testar</span></div><div class="resultbody" aria-live="polite">
@@ -33,15 +56,10 @@
 <p>Começamos com um piloto pago em uma empresa ou competência. Compare o esforço de preparar e revisar o lote com o processo atual. Com o lote validado, combinamos volume, prazo e valor para a preparação mensal.</p>
 <a class="btn" data-avaliacao href="../?interesse=mensal#avaliacao">Avaliar um piloto para a rotina mensal ↗</a>
 </section>
-<section class="panel import-guide" id="cadastro">
-<h2>Confirme seu e-mail profissional</h2>
-<p id="accessStatus" role="status" aria-live="polite">A demonstração e o modelo estão disponíveis acima.</p>
-<p><a class="btn white" id="manageAccess" href="#cadastro" hidden>Confirmar e-mail ou gerenciar preferências ↗</a></p>
-<p class="note">A LGL usa seu cadastro para liberar o conversor e administrar a autorização comercial. Sua planilha e seu TXT ficam no navegador. Para acesso, correção ou exclusão de dados, escreva para <a href="mailto:lucasgomes.dados@gmail.com">lucasgomes.dados@gmail.com</a>.</p>
-</section>
+
 <section class="panel import-guide" id="importar"><h2>Como importar no Domínio Contábil</h2><p>O TXT deste conversor foi preparado para o Importador e o conjunto de dados indicado abaixo. Faça o primeiro teste em uma empresa de homologação ou ambiente controlado.</p><div class="guide-grid"><div><h3>1. Configure o conjunto de dados</h3><p class="note">Se ainda não estiver instalado, obtenha o conjunto na Central de Soluções da Domínio (solução 4707) e descompacte o arquivo.</p><div class="path">Utilitários → Importação → Importador → Conjunto de Dados</div><ol><li>Selecione <strong>Importar</strong> e localize o XML do conjunto de dados de lançamentos contábeis 3.1.</li><li>Confirme a instalação. Confira a versão do conjunto antes de prosseguir.</li></ol><a href="https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=4707" target="_blank" rel="noopener">Consultar a Central de Soluções ↗</a></div><div><h3>2. Importe o TXT</h3><div class="path">Utilitários → Importação → Importador → Importar</div><ol><li>No campo <strong>Tipo</strong>, selecione TXT. Em <strong>Caminho</strong>, localize o arquivo gerado.</li><li>Selecione o conjunto de dados:<br><span class="dataset">Lançamentos Contábeis (Partida Simples/Múltiplas) (3.1) (Excel(3.1))</span></li><li>Verifique a empresa, execute a importação e confira o resumo antes de gravar. Revise os lançamentos em <strong>Movimentos → Lançamentos</strong>.</li></ol></div></div><p class="note">Não utilize Importação Padrão nem outro leiaute. O campo de código de histórico fica vazio por padrão. Se o ambiente exigir um código, confirme o parâmetro com o escritório antes de usar a amostra.</p></section>
 </main><footer><div class="wrap">LGL Labs · Automação de Dados e Processos. Prévia para avaliação — não vinculada ao Domínio Sistemas.</div><div class="wrap"><nav aria-label="Idiomas" style="display:flex;flex-wrap:wrap;gap:.8rem;margin-top:12px"><a lang="en" href="../en/convert/">English</a> <a lang="es" href="../es/convertir/">Español</a></nav></div></footer>
-<script src="config.js" defer></script><script src="cadastro.js?v=a9ecda0f" defer></script>
+<script src="config.js" defer></script><script src="cadastro.js?v=simple22b" defer></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), clean=v=>String(v??'').trim(), norm=v=>clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
