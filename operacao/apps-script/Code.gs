@@ -6,6 +6,31 @@ const MINUTE = 60 * 1000;
 const DAY = 1440 * MINUTE;
 const VISITS = ['visita','demo_concluida','teste_concluido','clique_avaliacao'];
 
+function doPost(e) {
+  const p = e.parameter;
+  const reply = ok => ContentService.createTextOutput(ok ? 'ok' : 'erro');
+  if (p.form !== 'lgl-v2' || p.website || !/^[01]$/.test(p.aceite)) return reply(false);
+  const nome = String(p.nome || '').trim();
+  if (!nome || nome.length > 100 || /[\r\n<>]/.test(nome)) return reply(false);
+  try {
+    const email = normalizeEmail_(p.email);
+    return withLock_(() => {
+      const old = findContact_(email)?.data;
+      const allow = p.aceite === '1' && !/(?:alldax|appel\.com\.br$|amcw|@amccontab)/i.test(email);
+      // Never overwrite an existing identity, restart a cancelled sequence or duplicate a grant.
+      if (old && (!allow || old.marketing || old.grants.length)) return reply(true);
+      const props = PropertiesService.getScriptProperties();
+      const count = read_(props, 'formLimit') || {};
+      const day = dayKey_();
+      const n = count.day === day ? count.n : 0;
+      if (n >= 300) return reply(false);
+      write_(props, 'formLimit', {day, n:n + 1});
+      storeContact_(email, old || {nome}, allow, true);
+      return reply(true);
+    });
+  } catch (_) { return reply(false); }
+}
+
 function doGet(e) {
   if (e.parameter.admin === '1') {
     requireOwner_();
@@ -196,8 +221,8 @@ function sendJob_(job, endpoint) {
   const { contact, stage } = job;
   const first = contact.nome.split(/\s+/)[0];
   const messages = [
-    ['LGL Convert | Autorização comercial registrada', 'Nome: ' + contact.nome + '\nEscritório: ' + contact.escritorio +
-      '\nE-mail confirmado: ' + contact.email + '\nAutorizado em: ' + new Date(job.grant.at).toISOString()],
+    ['LGL Convert | Autorização comercial registrada', 'Nome: ' + contact.nome +
+      '\nE-mail informado: ' + contact.email + '\nAutorizado em: ' + new Date(job.grant.at).toISOString()],
     ['Menos digitação no próximo fechamento', 'Olá, ' + first + '! Aqui é o Lucas, da LGL Labs. Se sua equipe redigita lançamentos para o Domínio, teste o LGL Convert com uma amostra fictícia. A demo mostra o TXT e o que precisa ser conferido. Assim você consegue avaliar onde pode sobrar tempo para revisar o fechamento.\n\nTestar a demonstração: ' + CONVERTER + '#teste'],
     ['O que toma mais tempo no seu fechamento?', 'Olá, ' + first + '! Qual parte do fechamento mais ocupa sua equipe hoje: organizar os extratos, redigitar os lançamentos ou revisar pendências? Me responda com a etapa que mais pesa. A partir dela, posso sugerir o que faz sentido testar em um lote.'],
     ['Vale testar em uma empresa ou competência?', 'Olá, ' + first + '! Podemos começar com um piloto pago em uma empresa ou competência. Você envia os extratos ou planilhas do fechamento. A LGL aplica as regras combinadas e devolve o TXT para conferência e importação no Domínio, com as pendências separadas. Assim sua equipe compara o esforço com o fluxo atual antes de decidir sobre o mensal.\n\nAvaliar o piloto: ' + HOME + '?interesse=mensal#avaliacao'],
@@ -247,7 +272,7 @@ function finishMail_(job, delivered) {
   }
 }
 
-function storeContact_(email, profile, marketing) {
+function storeContact_(email, profile, marketing, simple = false) {
   const record = findContact_(email);
   const prior = record?.data;
   const now = Date.now();
@@ -256,13 +281,13 @@ function storeContact_(email, profile, marketing) {
   if (changed && marketing) grants.push({id:Utilities.getUuid(), at:now, sent:[]});
   const data = {
     nome:profile.nome, escritorio:profile.escritorio, sistema:profile.sistema,
-    email, marketing, grants, confirmadoEm:prior?.confirmadoEm || now, atualizadoEm:now,
+    email, marketing, grants, confirmadoEm:prior?.confirmadoEm || (simple || !marketing ? null : now), atualizadoEm:now,
   };
   const sheet = sheet_('Cadastros');
   const key = emailKey_(email);
   if (record) sheet.getRange(record.row, 2).setValue(JSON.stringify(data));
   else sheet.appendRow([key, JSON.stringify(data)]);
-  if (changed) sheet_('Consentimentos').appendRow([key, marketing, 'lgl-convert-v1', new Date(now)]);
+  if (changed) sheet_('Consentimentos').appendRow([key, marketing, simple ? 'lgl-convert-v2' : 'lgl-convert-v1', new Date(now)]);
 }
 
 function findContact_(email) {
